@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Parent office days</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&display=swap">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1f2933;
+      --muted: #66737f;
+      --line: #d9dee3;
+      --panel: #fff;
+      --page: #f4f6f7;
+      --blue: #1769aa;
+      --blue-dark: #0f547f;
+      --blue-soft: #e7f1f8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font: 500 16px/1.45 Manrope, system-ui, sans-serif;
+    }
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+    }
+    .header-inner,
+    main {
+      width: min(1100px, calc(100% - 2rem));
+      margin-inline: auto;
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-block: 1rem;
+    }
+    h1 { margin: 0; font-size: clamp(1.35rem, 4vw, 2rem); }
+    h2 { margin: 0; font-size: 1.15rem; }
+    h3 { margin: 0; font-size: 1rem; }
+    .back {
+      color: var(--blue);
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    main { padding-block: 1.5rem 3rem; }
+    .intro {
+      max-width: 760px;
+      margin: 0 0 1.25rem;
+      color: var(--muted);
+    }
+    .week {
+      margin-bottom: 1.25rem;
+      padding: 1.25rem;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+      box-shadow: 0 2px 12px rgba(31,41,51,.05);
+    }
+    .week-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      padding-bottom: .75rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .week-heading span { color: var(--muted); font-size: .9rem; }
+    .parents {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+    .parent {
+      min-width: 0;
+      padding: 1rem;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fafbfc;
+    }
+    .name {
+      width: 100%;
+      margin-bottom: .85rem;
+      padding: .55rem .65rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      font: 700 1rem Manrope, sans-serif;
+    }
+    .days { display: grid; gap: .55rem; }
+    .day {
+      display: grid;
+      grid-template-columns: 1.15rem minmax(86px, 1fr);
+      align-items: center;
+      gap: .55rem;
+      min-height: 2.35rem;
+      padding: .45rem .55rem;
+      border-radius: 8px;
+    }
+    .day.selected { background: var(--blue-soft); }
+    .day input[type="checkbox"] {
+      width: 1.15rem;
+      height: 1.15rem;
+      margin: 0;
+      accent-color: var(--blue);
+    }
+    .day-label {
+      display: grid;
+      grid-template-columns: minmax(86px, 1fr) auto;
+      align-items: center;
+      gap: .5rem;
+      min-width: 0;
+    }
+    .date { color: var(--muted); font-size: .78rem; font-weight: 600; }
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: .35rem;
+    }
+    .option {
+      display: inline-flex;
+      align-items: center;
+      gap: .25rem;
+      padding: .25rem .45rem;
+      border: 1px solid #bdd0df;
+      border-radius: 999px;
+      background: #fff;
+      font-size: .76rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .option:has(input:checked) {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: #fff;
+    }
+    .option input { margin: 0; accent-color: #fff; }
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 1rem;
+    }
+    button {
+      padding: .55rem .85rem;
+      border: 0;
+      border-radius: 8px;
+      background: var(--blue);
+      color: #fff;
+      font: 700 .9rem Manrope, sans-serif;
+      cursor: pointer;
+    }
+    button:hover { background: var(--blue-dark); }
+    @media (max-width: 760px) {
+      .parents { grid-template-columns: 1fr; }
+      .week { padding: 1rem; }
+    }
+    @media (max-width: 470px) {
+      .header-inner { align-items: flex-start; }
+      .week-heading { align-items: flex-start; flex-direction: column; gap: .25rem; }
+      .day { grid-template-columns: 1.15rem 1fr; }
+      .day-label { grid-template-columns: 1fr; }
+      .options { justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <h1>Parent office days</h1>
+      <a class="back" href="./index.html">← Family calendar</a>
+    </div>
+  </header>
+  <main>
+    <p class="intro">Select each parent’s in-office days for this week and next week. After selecting a day, choose either 8am–6pm or 8am–3pm.</p>
+    <div id="weeks"></div>
+    <div class="actions">
+      <button type="button" id="reset">Clear all selections</button>
+    </div>
+  </main>
+  <script>
+    (() => {
+      const STORAGE_KEY = "family-calendar-office-days-v1";
+      const parents = [
+        { id: "parent-1", defaultName: "Parent 1" },
+        { id: "parent-2", defaultName: "Parent 2" }
+      ];
+      const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+      const $weeks = document.getElementById("weeks");
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {};
+      } catch {}
+
+      const startOfWeek = (date) => {
+        const result = new Date(date);
+        result.setHours(0, 0, 0, 0);
+        const day = result.getDay();
+        result.setDate(result.getDate() - (day === 0 ? 6 : day - 1));
+        return result;
+      };
+      const addDays = (date, count) => {
+        const result = new Date(date);
+        result.setDate(result.getDate() + count);
+        return result;
+      };
+      const dateKey = (date) => {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+      };
+      const shortDate = (date) => date.toLocaleDateString("en-AU", {
+        day: "numeric",
+        month: "short"
+      });
+      const escapeHtml = (value) => String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+      const rangeLabel = (start, end) => {
+        const startText = start.toLocaleDateString("en-AU", { day: "numeric", month: "short" });
+        const endText = end.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
+        return `${startText} – ${endText}`;
+      };
+      const persist = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+      const ensure = (key) => saved[key] ||= {};
+
+      const render = () => {
+        const thisMonday = startOfWeek(new Date());
+        const weekStarts = [thisMonday, addDays(thisMonday, 7)];
+        $weeks.innerHTML = weekStarts.map((weekStart, weekIndex) => {
+          const weekEnd = addDays(weekStart, 4);
+          const title = weekIndex === 0 ? "Current week" : "Next week";
+          return `
+            <section class="week">
+              <div class="week-heading">
+                <h2>${title}</h2>
+                <span>${rangeLabel(weekStart, weekEnd)}</span>
+              </div>
+              <div class="parents">
+                ${parents.map(parent => `
+                  <section class="parent" data-parent="${parent.id}">
+                    <input class="name" aria-label="${parent.defaultName} name"
+                      value="${escapeHtml(saved.names?.[parent.id] || parent.defaultName)}">
+                    <div class="days">
+                      ${weekdays.map((weekday, dayIndex) => {
+                        const date = addDays(weekStart, dayIndex);
+                        const key = dateKey(date);
+                        const entry = ensure(`${parent.id}:${key}`);
+                        const selected = entry.office === true;
+                        const shift = entry.shift || "8-6";
+                        return `
+                          <div class="day ${selected ? "selected" : ""}" data-key="${parent.id}:${key}">
+                            <input type="checkbox" aria-label="${weekday} ${shortDate(date)} office day"
+                              ${selected ? "checked" : ""}>
+                            <div class="day-label">
+                              <div>
+                                <strong>${weekday}</strong>
+                                <div class="date">${shortDate(date)}</div>
+                              </div>
+                              ${selected ? `
+                                <div class="options">
+                                  <label class="option">
+                                    <input type="radio" name="${parent.id}-${key}" value="8-6"
+                                      ${shift === "8-6" ? "checked" : ""}> 8am–6pm
+                                  </label>
+                                  <label class="option">
+                                    <input type="radio" name="${parent.id}-${key}" value="8-3"
+                                      ${shift === "8-3" ? "checked" : ""}> 8am–3pm
+                                  </label>
+                                </div>` : ""}
+                            </div>
+                          </div>`;
+                      }).join("")}
+                    </div>
+                  </section>`).join("")}
+              </div>
+            </section>`;
+        }).join("");
+      };
+
+      render();
+
+      $weeks.addEventListener("change", (event) => {
+        const day = event.target.closest(".day");
+        if (!day) return;
+        const entry = ensure(day.dataset.key);
+        if (event.target.matches('input[type="checkbox"]')) {
+          entry.office = event.target.checked;
+          if (event.target.checked) entry.shift ||= "8-6";
+          else delete entry.shift;
+          persist();
+          render();
+        } else if (event.target.matches('input[type="radio"]')) {
+          entry.shift = event.target.value;
+          persist();
+        }
+      });
+
+      $weeks.addEventListener("input", (event) => {
+        if (!event.target.matches(".name")) return;
+        saved.names ||= {};
+        const parent = event.target.closest(".parent").dataset.parent;
+        saved.names[parent] = event.target.value;
+        persist();
+      });
+
+      document.getElementById("reset").addEventListener("click", () => {
+        saved = {};
+        persist();
+        render();
+      });
+    })();
+  </script>
+</body>
+</html>
